@@ -1,5 +1,4 @@
-import type { ExpectedBug, LevelFile, Track } from '@/db/schema';
-import type { DifficultyScore, LevelSummary, LevelWorkspaceData } from '@/types/review';
+import type { CodeFile, ExpectedBug, Level, Track } from '@/types';
 
 const NOW = new Date('2026-01-15T12:00:00Z');
 
@@ -7,17 +6,18 @@ export const MOCK_TRACK: Track = {
 	id: 'track-python',
 	slug: 'python',
 	name: 'Python',
-	description: 'Spot concurrency bugs, resource leaks, and subtle Python pitfalls in production-style modules.',
+	description:
+		'Spot concurrency bugs, resource leaks, and subtle Python pitfalls in production-style modules.',
 	createdAt: NOW,
 };
 
-interface MockLevelBundle {
-	level: Omit<LevelSummary, 'fileCount'>;
-	files: LevelFile[];
+export interface MockLevelBundle {
+	level: Level;
+	files: CodeFile[];
 	expectedBugs: ExpectedBug[];
 }
 
-const LEVEL_1_FILES: LevelFile[] = [
+const LEVEL_1_FILES: CodeFile[] = [
 	{
 		id: 'file-l1-main',
 		levelId: 'level-1',
@@ -118,7 +118,7 @@ const LEVEL_1_BUGS: ExpectedBug[] = [
 	},
 ];
 
-const LEVEL_2_FILES: LevelFile[] = [
+const LEVEL_2_FILES: CodeFile[] = [
 	{
 		id: 'file-l2-limiter',
 		levelId: 'level-2',
@@ -162,7 +162,7 @@ const LEVEL_2_BUGS: ExpectedBug[] = [
 	},
 ];
 
-const LEVEL_3_FILES: LevelFile[] = [
+const LEVEL_3_FILES: CodeFile[] = [
 	{
 		id: 'file-l3-worker',
 		levelId: 'level-3',
@@ -214,14 +214,14 @@ const LEVEL_3_BUGS: ExpectedBug[] = [
 	},
 ];
 
-const MOCK_LEVELS: MockLevelBundle[] = [
+export const MOCK_LEVELS: readonly MockLevelBundle[] = [
 	{
 		level: {
 			id: 'level-1',
 			trackId: MOCK_TRACK.id,
 			orderIndex: 1,
 			title: 'User Profile Sync & Tag Normalization',
-			difficulty: 2 as DifficultyScore,
+			difficulty: 2,
 			context:
 				'Review this user onboarding module before merge. Focus on database safety and state isolation across requests.',
 			createdAt: NOW,
@@ -235,7 +235,7 @@ const MOCK_LEVELS: MockLevelBundle[] = [
 			trackId: MOCK_TRACK.id,
 			orderIndex: 2,
 			title: 'Sliding Window Rate Limiter',
-			difficulty: 3 as DifficultyScore,
+			difficulty: 3,
 			context:
 				'A lightweight in-memory rate limiter for public API routes. Check timing assumptions and edge cases.',
 			createdAt: NOW,
@@ -249,7 +249,7 @@ const MOCK_LEVELS: MockLevelBundle[] = [
 			trackId: MOCK_TRACK.id,
 			orderIndex: 3,
 			title: 'Concurrent Task Queue Worker',
-			difficulty: 5 as DifficultyScore,
+			difficulty: 5,
 			context:
 				'Multi-threaded background job runner. Inspect thread safety, counter updates, and error handling.',
 			createdAt: NOW,
@@ -258,31 +258,3 @@ const MOCK_LEVELS: MockLevelBundle[] = [
 		expectedBugs: LEVEL_3_BUGS,
 	},
 ];
-
-export function getMockTrackAndLevels(): { track: Track; levels: LevelSummary[] } {
-	return {
-		track: MOCK_TRACK,
-		levels: MOCK_LEVELS.map((bundle) => ({
-			...bundle.level,
-			fileCount: bundle.files.length,
-		})),
-	};
-}
-
-export function getMockLevelWorkspace(levelId: string): {
-	workspace: LevelWorkspaceData;
-	expectedBugs: ExpectedBug[];
-} | null {
-	const bundle = MOCK_LEVELS.find((item) => item.level.id === levelId);
-	if (!bundle) return null;
-
-	return {
-		workspace: {
-			track: MOCK_TRACK,
-			level: bundle.level,
-			files: bundle.files,
-			existingComments: [],
-		},
-		expectedBugs: bundle.expectedBugs,
-	};
-}

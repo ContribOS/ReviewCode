@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { ReviewWorkspace } from '@/components/review/review-workspace';
-import { getMockLevelWorkspace } from '@/lib/mock-data';
+import { getLevelWorkspace } from '@/lib/data/review-repository';
 
 async function LevelWorkspaceLoader({
 	params,
@@ -9,7 +9,7 @@ async function LevelWorkspaceLoader({
 	params: Promise<{ levelId: string }>;
 }) {
 	const { levelId } = await params;
-	const data = getMockLevelWorkspace(levelId);
+	const data = getLevelWorkspace(levelId);
 
 	if (!data) {
 		notFound();

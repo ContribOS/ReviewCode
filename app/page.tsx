@@ -1,8 +1,8 @@
 import { LevelsList } from '@/components/levels/levels-list';
-import { getMockTrackAndLevels } from '@/lib/mock-data';
+import { getTrackLevels } from '@/lib/data/review-repository';
 
 export default function HomePage() {
-	const { track, levels } = getMockTrackAndLevels();
+	const { track, levels } = getTrackLevels();
 
 	return (
 		<main className="min-h-screen bg-background text-foreground">
