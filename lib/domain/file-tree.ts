@@ -1,5 +1,4 @@
-import type { LevelFile } from '@/db/schema';
-import type { FileTreeNode } from '@/types/review';
+import type { CodeFile, FileTreeNode } from '@/types';
 
 type FolderNode = Extract<FileTreeNode, { type: 'folder' }>;
 
@@ -20,19 +19,24 @@ function sortNodes(nodes: FileTreeNode[]): FileTreeNode[] {
  * Converts flat relative file paths (e.g. 'main.py', 'utils/validator.py')
  * into a nested tree sorted with folders first, then files alphabetically.
  */
-export function buildFileTree(files: LevelFile[]): FileTreeNode[] {
+export function buildFileTree(
+	files: readonly Pick<CodeFile, 'id' | 'filePath'>[],
+): FileTreeNode[] {
 	const root: FileTreeNode[] = [];
 	const folderMap = new Map<string, FolderNode>();
 
 	for (const file of files) {
 		const segments = file.filePath.split('/').filter(Boolean);
-		if (segments.length === 0) continue;
+		const fileName = segments.at(-1);
+		if (!fileName) continue;
 
 		let currentChildren = root;
 		let currentPath = '';
 
 		for (let i = 0; i < segments.length - 1; i++) {
 			const segment = segments[i];
+			if (!segment) continue;
+
 			currentPath = currentPath ? `${currentPath}/${segment}` : segment;
 
 			let folder = folderMap.get(currentPath);
@@ -49,7 +53,6 @@ export function buildFileTree(files: LevelFile[]): FileTreeNode[] {
 			currentChildren = folder.children;
 		}
 
-		const fileName = segments[segments.length - 1];
 		currentChildren.push({
 			type: 'file',
 			name: fileName,
