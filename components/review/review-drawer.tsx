@@ -4,12 +4,17 @@ import { CheckCircle2, Send, Trash2, XCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import type { LevelFile, ReviewComment } from '@/db/schema';
-import type { FileLineRange, LevelSubmissionResult } from '@/types/review';
+import { formatLineRange } from '@/lib/domain/range';
+import type {
+	CodeFile,
+	FileLineRange,
+	LevelSubmissionResult,
+	ReviewComment,
+} from '@/types';
 
 interface ReviewDrawerProps {
-	files: LevelFile[];
-	comments: ReviewComment[];
+	files: readonly CodeFile[];
+	comments: readonly ReviewComment[];
 	submissionResult: LevelSubmissionResult | null;
 	onJumpToRange: (range: FileLineRange) => void;
 	onDeleteComment: (commentId: string) => void;
@@ -53,10 +58,7 @@ export function ReviewDrawer({
 					<ul className="flex flex-col gap-2">
 						{comments.map((comment) => {
 							const filePath = filePathById.get(comment.fileId) ?? 'unknown';
-							const lineLabel =
-								comment.startLine === comment.endLine
-									? `L${comment.startLine}`
-									: `L${comment.startLine}–L${comment.endLine}`;
+							const lineLabel = formatLineRange(comment);
 							const isHit = hitCommentIds.has(comment.id);
 
 							return (
@@ -128,10 +130,7 @@ export function ReviewDrawer({
 						<CardContent className="flex flex-col gap-2.5 pb-3">
 							{submissionResult.bugResults.map(({ bug, found }) => {
 								const filePath = filePathById.get(bug.fileId) ?? 'unknown';
-								const lineLabel =
-									bug.startLine === bug.endLine
-										? `L${bug.startLine}`
-										: `L${bug.startLine}–L${bug.endLine}`;
+								const lineLabel = formatLineRange(bug);
 
 								return (
 									<button
