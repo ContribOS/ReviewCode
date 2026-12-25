@@ -1,0 +1,52 @@
+name: Bug report
+description: Report a bug in review-table
+labels: [bug]
+body:
+    - type: textarea
+      id: summary
+      attributes:
+          label: What happened?
+          description: Describe the bug clearly.
+      validations:
+          required: true
+
+    - type: dropdown
+      id: area
+      attributes:
+          label: Affected area
+          options:
+              - Levels catalog
+              - Review workspace / Monaco editor
+              - Evaluator / scoring
+              - Database / persistence
+              - AI feedback
+              - Docs / tooling
+              - Other
+      validations:
+          required: true
+
+    - type: textarea
+      id: steps
+      attributes:
+          label: Steps to reproduce
+          description: Include the level ID or URL if relevant.
+          placeholder: |
+              1. Open /levels/...
+              2. Select lines ...
+              3. Click ...
+      validations:
+          required: true
+
+    - type: textarea
+      id: expected
+      attributes:
+          label: Expected behavior
+      validations:
+          required: true
+
+    - type: input
+      id: environment
+      attributes:
+          label: Environment
+          description: Browser, OS, and Node.js version if running locally.
+          placeholder: Chrome 131, Linux, Node 24

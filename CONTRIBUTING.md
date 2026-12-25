@@ -10,7 +10,7 @@ During the prototype phase, keep pull requests small and aligned with [docs/cons
 
 ### Prerequisites
 
-- Node.js 20 or newer
+- Node.js 22.18+ (or 24 LTS) for running TypeScript unit tests with `node --test`
 - npm
 
 ### Install and run
@@ -88,7 +88,7 @@ When you add a level or edit an existing one, follow these rules:
 
 ## Pull request workflow
 
-1. Branch from `main` with a descriptive name (`feat/...`, `fix/...`, `refactor/...`, `docs/...`).
+1. Branch from `dev` with a descriptive name (`feat/...`, `fix/...`, `refactor/...`, `docs/...`) and open your pull request against **`dev`** (not `main`). Maintainers promote `dev` to `main`.
 2. Keep each pull request single-purpose. Check [docs/priorities.md](docs/priorities.md) before adding dependencies, changing the schema, or building out-of-scope features.
 3. Run the verification suite before opening a pull request:
     ```bash

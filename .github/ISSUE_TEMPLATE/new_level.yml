@@ -1,0 +1,63 @@
+name: New or updated review level
+description: Propose a curated review scenario (PR drill) or fix an existing level
+labels: [content]
+body:
+    - type: input
+      id: title
+      attributes:
+          label: Level title
+          placeholder: Fix connection leak in user sync
+      validations:
+          required: true
+
+    - type: input
+      id: track
+      attributes:
+          label: Track / language
+          placeholder: python
+      validations:
+          required: true
+
+    - type: dropdown
+      id: difficulty
+      attributes:
+          label: Difficulty (1 to 5)
+          description: 1-2 obvious pitfall, 3 subtle logic or multi-file trace, 4-5 concurrency/security/cross-module.
+          options:
+              - '1'
+              - '2'
+              - '3'
+              - '4'
+              - '5'
+      validations:
+          required: true
+
+    - type: textarea
+      id: context
+      attributes:
+          label: PR brief / review context
+          description: Short context shown to the learner at the top of the workspace.
+      validations:
+          required: true
+
+    - type: textarea
+      id: tags
+      attributes:
+          label: Broad concept tags
+          description: List 1 to 3 general tags (for example, database-safety, state-isolation, timing) so pre-submit tags do not spoil answers.
+      validations:
+          required: true
+
+    - type: textarea
+      id: bugs
+      attributes:
+          label: Planned bugs and decoy files
+          description: Outline the planted bug categories, root causes, and whether the level includes a clean decoy file or is completely clean.
+      validations:
+          required: true
+
+    - type: textarea
+      id: checklist
+      attributes:
+          label: PR focus checklist ideas (non-spoiler)
+          description: Add 2 to 4 behavior-focused nudges without file names, line numbers, or exact fixes.

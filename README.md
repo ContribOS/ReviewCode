@@ -4,7 +4,7 @@
 
 ### Prerequisites
 
-- Node.js 20 or newer
+- Node.js 22.18+ (or 24 LTS)
 - npm
 
 ### Install

@@ -1,0 +1,40 @@
+name: Feature request
+description: Propose a change or improvement
+labels: [enhancement]
+body:
+    - type: textarea
+      id: problem
+      attributes:
+          label: Problem or goal
+          description: What problem does this solve for learners or contributors?
+      validations:
+          required: true
+
+    - type: textarea
+      id: proposal
+      attributes:
+          label: Proposed solution
+          description: Describe the behavior, UI, or API you have in mind.
+      validations:
+          required: true
+
+    - type: dropdown
+      id: priority
+      attributes:
+          label: Prototype priority
+          description: Check docs/priorities.md and docs/constraints.md for current scope.
+          options:
+              - P0 (core validation loop)
+              - P1 (high value, Week 2)
+              - P2 (polish, Week 3)
+              - Post-prototype / discussion
+      validations:
+          required: true
+
+    - type: checkboxes
+      id: checks
+      attributes:
+          label: Scope check
+          options:
+              - label: I checked docs/constraints.md to confirm this does not conflict with prototype limits (no BYOK, no offline-first, no test-harness execution, no freeform AI chat).
+                required: true
