@@ -10,8 +10,8 @@
 ### Install
 
 ```bash
-git clone https://github.com/aniTech-addict/review-table.git
-cd review-table
+git clone https://github.com/ContribOS/ReviewCode.git
+cd ReviewCode
 npm install
 ```
 
