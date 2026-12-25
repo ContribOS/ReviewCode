@@ -1,19 +1,19 @@
 # Contributing to `review-table`
 
-Thanks for contributing to `review-table`! This project is MIT-licensed and 100% open-source.
+This project uses the MIT license and is open source.
 
-During the prototype phase, we prioritize small, focused PRs aligned with [docs/constraints.md](docs/constraints.md), [docs/priorities.md](docs/priorities.md), and [docs/roadmap.md](docs/roadmap.md).
+During the prototype phase, keep pull requests small and aligned with [docs/constraints.md](docs/constraints.md), [docs/priorities.md](docs/priorities.md), and [docs/roadmap.md](docs/roadmap.md).
 
 ---
 
-## Local Setup
+## Local setup
 
 ### Prerequisites
 
-- Node.js `20+`
+- Node.js 20 or newer
 - npm
 
-### Install & Run
+### Install and run
 
 ```bash
 git clone https://github.com/ContribOS/ReviewCode.git
@@ -21,7 +21,7 @@ cd ReviewCode
 npm install
 ```
 
-Create a `.env` file in the repo root (do **not** commit `.env`):
+Create a `.env` file in the repo root. Do not commit `.env`:
 
 ```env
 DATABASE_URL=your_postgresql_connection_string
@@ -35,73 +35,73 @@ npm run dev
 
 Open `http://localhost:3000`.
 
-### Available Scripts
+### Available scripts
 
-| Command         | Purpose                                                                   |
-| --------------- | ------------------------------------------------------------------------- |
-| `npm run dev`   | Start Next.js dev server                                                  |
-| `npm run build` | Production build & type verification                                      |
-| `npm start`     | Run production server                                                     |
-| `npm run lint`  | Run ESLint                                                                |
-| `npm test`      | Run domain unit tests (`node --test lib/domain/__tests__/domain.test.ts`) |
-
----
-
-## Code Conventions & Quality Gates
-
-All TypeScript, ESLint, Prettier, Husky, and security constraints are maintained in [docs/constraints.md](docs/constraints.md#5-tooling-security--repo-hygiene).
-
-- **Next.js docs check:** This repo uses Next.js `16.5.3`. Check `node_modules/next/dist/docs/` if using unfamiliar App Router/config APIs.
+| Command         | Purpose                                                                      |
+| --------------- | ---------------------------------------------------------------------------- |
+| `npm run dev`   | Start the Next.js dev server                                                 |
+| `npm run build` | Run the production build and type check                                      |
+| `npm start`     | Start the production server                                                  |
+| `npm run lint`  | Run ESLint                                                                   |
+| `npm test`      | Run domain unit tests with `node --test lib/domain/__tests__/domain.test.ts` |
 
 ---
 
-## Project Structure & Boundaries
+## Code conventions and quality gates
 
-Keep changes inside the right layer:
+TypeScript, ESLint, Prettier, Husky, and security rules live in [docs/constraints.md](docs/constraints.md#5-tooling-security-and-repo-hygiene).
 
-- `app/` — App Router pages, layouts, Suspense boundaries, and future server handlers.
-- `components/` — UI split into `levels/`, `review/`, `shared/`, and shadcn `ui/`.
-- `hooks/` — Thin React wrappers around pure domain state (`use-review-workspace.ts`).
-- `lib/domain/` — **Pure TypeScript logic only** (no React, no Next.js, no DB imports). Every change here should be unit-tested in `lib/domain/__tests__/domain.test.ts`.
-- `lib/data/` — Repository boundary (`review-repository.ts`) and mock/seed data.
-- `db/` — Drizzle schema (`schema.ts`) and Neon client (`index.ts`).
-- `types/` — Shared types (`domain.ts`, `editor.ts`, `evaluation.ts`).
+This repo runs Next.js `16.5.3`. Check `node_modules/next/dist/docs/` before using unfamiliar App Router or config APIs.
 
 ---
 
-## Adding or Editing Review Levels
+## Project structure and boundaries
 
-When contributing a new level or editing an existing one:
+Keep changes inside the matching layer:
 
-1. **Keep IDs stable and bug line ranges valid** (see [docs/constraints.md](docs/constraints.md#4-architecture--data-constraints)).
-2. **Use realistic, self-contained modules.** Learners should be able to review the level in minutes without external codebase context.
-3. **Include clean code / decoy files** where helpful so learners actually inspect code instead of guessing.
-4. **Write clear root-cause explanations.** Explain _why_ the code is buggy and _how_ to fix it — avoid vague hints in the post-submit explanation.
-5. **Add a non-spoiler PR Focus Checklist.** Pair each level with 2–4 concise checklist items that nudge learners toward the behaviors to inspect (e.g., input handling, shared state, timing) without revealing exact file/line numbers or the fix.
-6. **Attach general concept tags.** Reuse existing tags from `tags` (keep pre-submit tags broad so they don't spoil answers), map each `expectedBug` to a tag, and add a short `/concepts/[slug]` article if introducing a new tag.
-7. **Set accurate difficulty (1–5):**
-    - `1–2`: Obvious single-file or common pitfall
-    - `3`: Subtle logic, edge case, or multi-file trace
-    - `4–5`: Concurrency, security, or cross-module interaction
+- `app/` holds App Router pages, layouts, Suspense boundaries, and future server handlers.
+- `components/` holds UI split into `levels/`, `review/`, `shared/`, and shadcn `ui/`.
+- `hooks/` holds thin React wrappers around pure domain state, such as `use-review-workspace.ts`.
+- `lib/domain/` holds pure TypeScript logic with no React, Next.js, or database imports. Add unit tests in `lib/domain/__tests__/domain.test.ts` for every change here.
+- `lib/data/` holds the repository layer (`review-repository.ts`) plus mock and seed data.
+- `db/` holds the Drizzle schema (`schema.ts`) and Neon client (`index.ts`).
+- `types/` holds shared types (`domain.ts`, `editor.ts`, `evaluation.ts`).
 
 ---
 
-## Pull Request Workflow
+## Adding or editing review levels
 
-1. Branch from `main` with a clear name (`feat/...`, `fix/...`, `refactor/...`, `docs/...`).
-2. Keep PRs small and single-purpose. Follow [docs/priorities.md](docs/priorities.md) — check before introducing new dependencies, schema changes, or out-of-scope features.
-3. Before opening a PR, run:
+When you add a level or edit an existing one, follow these rules:
+
+1. Keep IDs stable and verify that every bug line range falls inside its file's line count (see [docs/constraints.md](docs/constraints.md#4-architecture-and-data-constraints)).
+2. Write self-contained modules that a learner can review in a few minutes without outside repository context.
+3. Add clean decoy files where useful so learners read the code instead of guessing.
+4. Write specific root-cause explanations that state why the code fails and how to fix it.
+5. Add 2 to 4 non-spoiler PR focus checklist items that point learners toward behaviors to check, such as input handling, shared state, or timing, without giving away file names, line numbers, or fixes.
+6. Reuse existing broad tags from `tags` so pre-submit tags do not spoil answers. Map each `expectedBug` to a tag, and add a short `/concepts/[slug]` article if you introduce a new tag.
+7. Set difficulty from 1 to 5:
+    - 1 to 2 for obvious single-file or common bugs
+    - 3 for subtle logic, edge cases, or multi-file traces
+    - 4 to 5 for concurrency, security, or cross-module bugs
+
+---
+
+## Pull request workflow
+
+1. Branch from `main` with a descriptive name (`feat/...`, `fix/...`, `refactor/...`, `docs/...`).
+2. Keep each pull request single-purpose. Check [docs/priorities.md](docs/priorities.md) before adding dependencies, changing the schema, or building out-of-scope features.
+3. Run the verification suite before opening a pull request:
     ```bash
     npm run lint && npm test && npm run build
     ```
-4. In the PR description, explain:
+4. In the pull request description, include:
     - What changed and why
-    - How you verified it (tests/manual check)
-    - Any screenshots for UI changes
-    - Any `.env` or DB schema updates required
+    - How you verified it (tests or manual checks)
+    - Screenshots for UI changes
+    - Required `.env` or database schema updates
 
-## What Not to Commit
+## What not to commit
 
-- `.env` or any API keys / secrets / connection strings
-- Unrelated formatting churn outside the files you changed
-- Removals of Next.js auto-managed blocks in `AGENTS.md` (unless intentionally disabled in `next.config.ts`)
+- `.env`, API keys, secrets, or database connection strings
+- Unrelated formatting changes outside the files you edited
+- Auto-managed `<!-- BEGIN:nextjs-agent-* -->` blocks in `AGENTS.md` (they are disabled in `next.config.ts`)

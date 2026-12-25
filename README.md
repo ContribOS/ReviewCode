@@ -4,7 +4,7 @@
 
 ### Prerequisites
 
-- Node.js (20+)
+- Node.js 20 or newer
 - npm
 
 ### Install
@@ -15,7 +15,7 @@ cd ReviewCode
 npm install
 ```
 
-`npm install` also sets up the Husky pre-commit hook (runs Prettier on staged files via `lint-staged`).
+Running `npm install` also sets up the Husky pre-commit hook, which formats staged files with Prettier through `lint-staged`.
 
 ### Environment
 
