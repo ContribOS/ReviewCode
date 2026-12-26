@@ -15,12 +15,7 @@ interface CommentComposerProps {
 	onClearSelection?: () => void;
 }
 
-export function CommentComposer({
-	filePath,
-	selectedRange,
-	onSubmit,
-	onClearSelection,
-}: CommentComposerProps) {
+export function CommentComposer({ filePath, selectedRange, onSubmit, onClearSelection }: CommentComposerProps) {
 	const [isComposing, setIsComposing] = useState(false);
 	const [draftBody, setDraftBody] = useState('');
 
@@ -61,18 +56,13 @@ export function CommentComposer({
 	}
 
 	return (
-		<div className="border-t border-border bg-background/95 p-3">
+		<div className="border-t border-border bg-background p-3">
 			<Card size="sm">
 				<CardHeader className="flex flex-row items-center justify-between pb-1">
 					<CardTitle className="text-xs font-medium">
 						Add review comment on {filePath} ({rangeLabel})
 					</CardTitle>
-					<Button
-						variant="ghost"
-						size="icon-xs"
-						onClick={handleClose}
-						aria-label="Cancel comment"
-					>
+					<Button variant="ghost" size="icon-xs" onClick={handleClose} aria-label="Cancel comment">
 						<X className="size-3.5" />
 					</Button>
 				</CardHeader>
