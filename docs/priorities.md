@@ -32,6 +32,7 @@ These improve learning value without blocking basic validation if cut.
 | 3   | Concept tags, articles, and strength and weakness insights    | Clickable broad tags link to `/concepts/[slug]` articles and drive deterministic topic insights                                      | F1, F10 |
 | 4   | Explicit "No Issues / Approve" action for clean levels        | Teaches learners to approve clean code instead of hunting for fake bugs                                                              | F4      |
 | 5   | Edit existing comments and pick optional category or severity | Makes commenting feel natural and adds detail to the rubric                                                                          | F3, F4  |
+| 6   | Non-review code understanding (structure, intent, and flow)   | Reduces orientation overhead without giving away bugs; prefer pre-generated reviewed walkthroughs                                    | F11     |
 
 ---
 

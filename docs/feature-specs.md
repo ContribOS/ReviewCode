@@ -277,6 +277,38 @@ Acceptance criteria:
 
 ---
 
-## F11. Deferred features (post-prototype)
+## F11. AI-assisted code understanding (non-review)
 
-See [constraints.md](constraints.md#2-prototype-scope). Defer additional language tracks until F1 through F10 are stable.
+Status: proposed post-meeting (prototype P1 or P2, not implemented).
+
+Purpose: reduce codebase orientation overhead before reviewing a PR by helping learners understand structure, intent, and execution flow without performing the code review for them. Follow all rules in [constraints.md](constraints.md#3-ai-and-evaluation-constraints).
+
+### Why strict separation matters
+
+Even without passing `expectedBugs`, a capable LLM reading buggy code can accidentally leak the issue while "explaining" it (for example, remarking that an f-string builds SQL or warning about a mutable default). That undermines the core practice loop.
+
+### Prototype approaches (ordered by safety)
+
+1. **Preferred default: pre-generated, human-reviewed walkthroughs.** Draft a concise module map, data/execution flow, and symbol-intent notes at authoring time (with AI if helpful), verify that the text contains zero review spoilers, and store it with the level. Runtime cost, leak risk, and quota usage are all zero.
+2. **Optional on-demand mode (only if needed beyond pre-generated notes):**
+    - Expose only bounded actions (no freeform chat):
+        - **Module map**: summarize each file's role and how files connect.
+        - **Execution flow**: trace entry point to calls to side effects for the current file or selected function.
+        - **Intent summary**: describe what a selected block or symbol is trying to do, strictly in neutral terms.
+    - Never pass `expectedBugs`, `bugCategory`, or explanations into the prompt.
+    - System prompt must explicitly forbid review commentary: no bugs, vulnerabilities, missing checks, edge cases, severity, suggested fixes, or cue words such as "note that", "be careful", or "worth checking".
+    - Cache responses globally per `(levelId, action, targetRef)` because level code is immutable, so later learners spend zero quota. Uncached calls share the per-user daily cap and run server-side only.
+    - Add a short post-generation keyword or structural sanity check (or manual spot-check on pilot levels) before trusting cached outputs.
+
+### Acceptance criteria
+
+- Pre-submission code-understanding output explains only neutral structure, intent, and flow across the level's files.
+- Output never names bugs, security issues, race conditions, fixes, or review hints, and never receives `expectedBugs`.
+- Cached entries are reused across learners without charging daily quota.
+- If the provider fails or quota is exhausted, learners can still read the code and complete the level normally.
+
+---
+
+## F12. Deferred features (post-prototype)
+
+See [constraints.md](constraints.md#2-prototype-scope). Defer additional language tracks until F1 through F11 are stable.
