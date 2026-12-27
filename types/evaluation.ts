@@ -23,3 +23,7 @@ export interface LevelSubmissionResult {
 	commentResults: CommentEvaluationResult[];
 	bugResults: BugMatchResult[];
 }
+
+export interface TimedSubmissionResult extends LevelSubmissionResult {
+	durationMs: number | null;
+}

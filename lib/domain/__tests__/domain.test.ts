@@ -158,7 +158,7 @@ test('reviewWorkspaceReducer handles tabs, comments, jump, and submission purely
 	assert.equal(state.activeFileId, 'f2');
 	assert.equal(state.jumpTarget?.seq, 1);
 
-	state = reviewWorkspaceReducer(state, { type: 'SUBMIT_REVIEW' }, context);
+	state = reviewWorkspaceReducer(state, { type: 'SUBMIT_REVIEW', nowMs: 1000 }, context);
 	assert.equal(state.submissionResult?.score, 100);
 });
 
@@ -184,4 +184,15 @@ test('START_REVIEW saves the start time and switching files keeps it ', () => {
 
 	state = reviewWorkspaceReducer(state, { type: 'SELECT_FILE', fileId: 'f2' }, context);
 	assert.equal(state.startedAtMs, 1000);
+});
+
+test('SUBMIT_REVIEW saves the time taken with the result', () => {
+	const context = { levelId: 'l1', expectedBugs: [] };
+
+	let state = createInitialWorkspaceState([], []);
+	state = reviewWorkspaceReducer(state, { type: 'START_REVIEW', nowMs: 1000 }, context);
+	state = reviewWorkspaceReducer(state, { type: 'SUBMIT_REVIEW', nowMs: 333000 }, context);
+
+	assert.equal(state.submissionResult?.score, 100);
+	assert.equal(state.submissionResult?.durationMs, 332000);
 });

@@ -5,7 +5,7 @@ import type {
 	CodeJumpTarget,
 	ExpectedBug,
 	FileLineRange,
-	LevelSubmissionResult,
+	TimedSubmissionResult,
 	ReviewComment,
 } from '@/types';
 
@@ -13,7 +13,7 @@ export interface ReviewWorkspaceState {
 	openFileIds: string[];
 	activeFileId: string | null;
 	comments: ReviewComment[];
-	submissionResult: LevelSubmissionResult | null;
+	submissionResult: TimedSubmissionResult | null;
 	jumpTarget: CodeJumpTarget | null;
 	startedAtMs: number | null;
 }
@@ -31,7 +31,7 @@ export type ReviewWorkspaceAction =
 	| { type: 'DELETE_COMMENT'; commentId: string }
 	| { type: 'JUMP_TO_RANGE'; range: FileLineRange }
 	| { type: 'START_REVIEW'; nowMs: number }
-	| { type: 'SUBMIT_REVIEW' }
+	| { type: 'SUBMIT_REVIEW'; nowMs: number }
 	| { type: 'RESET_REVIEW' };
 
 export interface ReviewWorkspaceContext {
@@ -142,7 +142,10 @@ export function reviewWorkspaceReducer(
 		case 'SUBMIT_REVIEW':
 			return {
 				...state,
-				submissionResult: evaluateReview(state.comments, context.expectedBugs),
+				submissionResult: {
+					...evaluateReview(state.comments, context.expectedBugs),
+					durationMs: state.startedAtMs === null ? null : action.nowMs - state.startedAtMs,
+				},
 			};
 
 		case 'RESET_REVIEW':

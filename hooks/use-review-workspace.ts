@@ -8,17 +8,9 @@ import {
 	type ReviewWorkspaceAction,
 	type ReviewWorkspaceState,
 } from '@/lib/domain/review-state';
-import type {
-	CodeFile,
-	ExpectedBug,
-	FileLineRange,
-	LevelWorkspaceData,
-} from '@/types';
+import type { CodeFile, ExpectedBug, FileLineRange, LevelWorkspaceData } from '@/types';
 
-export function useReviewWorkspace(
-	workspace: LevelWorkspaceData,
-	expectedBugs: readonly ExpectedBug[],
-) {
+export function useReviewWorkspace(workspace: LevelWorkspaceData, expectedBugs: readonly ExpectedBug[]) {
 	const { level, files, existingComments } = workspace;
 
 	const [state, dispatch] = useReducer(
@@ -35,9 +27,7 @@ export function useReviewWorkspace(
 
 	const openFiles = useMemo(() => {
 		const byId = new Map(files.map((file) => [file.id, file]));
-		return state.openFileIds
-			.map((id) => byId.get(id))
-			.filter((file): file is CodeFile => file !== undefined);
+		return state.openFileIds.map((id) => byId.get(id)).filter((file): file is CodeFile => file !== undefined);
 	}, [files, state.openFileIds]);
 
 	const activeFile = useMemo(
@@ -77,7 +67,7 @@ export function useReviewWorkspace(
 	}, []);
 
 	const submitReview = useCallback(() => {
-		dispatch({ type: 'SUBMIT_REVIEW' });
+		dispatch({ type: 'SUBMIT_REVIEW', nowMs: Date.now() });
 	}, []);
 
 	const resetReview = useCallback(() => {
