@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { evaluateReview } from '../evaluator.ts';
+import { formatDuration } from '../duration.ts';
 import { buildFileTree } from '../file-tree.ts';
 import { filterLevelsByQuery, toDifficultyScore } from '../levels.ts';
 import { formatLineRange, normalizeLineRange, rangesOverlap } from '../range.ts';
@@ -159,4 +160,11 @@ test('reviewWorkspaceReducer handles tabs, comments, jump, and submission purely
 
 	state = reviewWorkspaceReducer(state, { type: 'SUBMIT_REVIEW' }, context);
 	assert.equal(state.submissionResult?.score, 100);
+});
+
+test('formatDuration shows minutes and seconds as mm:ss', () => {
+	assert.equal(formatDuration(5000), '00:05');
+	assert.equal(formatDuration(0), '00:00');
+	assert.equal(formatDuration(332000), '05:32');
+	assert.equal(formatDuration(4500000), '75:00');
 });
