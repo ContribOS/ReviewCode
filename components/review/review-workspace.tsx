@@ -78,8 +78,7 @@ export function ReviewWorkspace({ workspace, expectedBugs }: ReviewWorkspaceProp
 		[activeFileComments],
 	);
 
-	const visibleSelection =
-		selection && activeFile && selection.fileId === activeFile.id ? selection : null;
+	const visibleSelection = selection && activeFile && selection.fileId === activeFile.id ? selection : null;
 
 	return (
 		<div className="flex h-screen flex-col overflow-hidden bg-background text-foreground">
@@ -110,25 +109,16 @@ export function ReviewWorkspace({ workspace, expectedBugs }: ReviewWorkspaceProp
 
 			<div className="flex min-h-0 flex-1 flex-col lg:flex-row">
 				<div className="flex min-h-0 flex-1 overflow-hidden">
-					<FileTree
-						nodes={fileTree}
-						activeId={activeFileId}
-						onSelect={selectFile}
-					/>
+					<FileTree nodes={fileTree} activeId={activeFileId} onSelect={selectFile} />
 					<div className="flex min-w-0 flex-1 flex-col">
-						<TabBar
-							tabs={tabs}
-							activeTabId={activeFileId}
-							onSelectTab={selectFile}
-							onCloseTab={closeTab}
-						/>
+						<TabBar tabs={tabs} activeTabId={activeFileId} onSelectTab={selectFile} onCloseTab={closeTab} />
 						<CodeViewer
 							file={activeFile}
 							highlights={highlights}
 							jumpTarget={jumpTarget}
 							onSelectionChange={handleSelectionChange}
 							footer={
-								activeFile && visibleSelection ? (
+								activeFile && visibleSelection && !submissionResult ? (
 									<CommentComposer
 										key={activeFile.id}
 										filePath={activeFile.filePath}

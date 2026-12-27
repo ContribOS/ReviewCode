@@ -98,17 +98,19 @@ export function ReviewDrawer({
 														<XCircle className="size-3.5 text-muted-foreground" />
 													))}
 											</div>
-											<button
-												type="button"
-												onClick={(e) => {
-													e.stopPropagation();
-													onDeleteComment(comment.id);
-												}}
-												aria-label="Delete comment"
-												className="rounded p-1 text-muted-foreground opacity-60 transition-opacity hover:bg-muted hover:text-destructive group-hover:opacity-100"
-											>
-												<Trash2 className="size-3.5" />
-											</button>
+											{!submissionResult && (
+												<button
+													type="button"
+													onClick={(e) => {
+														e.stopPropagation();
+														onDeleteComment(comment.id);
+													}}
+													aria-label="Delete comment"
+													className="rounded p-1 text-muted-foreground opacity-60 transition-opacity hover:bg-muted hover:text-destructive group-hover:opacity-100"
+												>
+													<Trash2 className="size-3.5" />
+												</button>
+											)}
 										</div>
 										<p className="text-xs leading-relaxed text-foreground">{comment.body}</p>
 									</div>
