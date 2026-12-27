@@ -4,18 +4,14 @@ import { CheckCircle2, Send, Trash2, XCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { formatDuration } from '@/lib/domain/duration';
 import { formatLineRange } from '@/lib/domain/range';
-import type {
-	CodeFile,
-	FileLineRange,
-	LevelSubmissionResult,
-	ReviewComment,
-} from '@/types';
+import type { CodeFile, FileLineRange, ReviewComment, TimedSubmissionResult } from '@/types';
 
 interface ReviewDrawerProps {
 	files: readonly CodeFile[];
 	comments: readonly ReviewComment[];
-	submissionResult: LevelSubmissionResult | null;
+	submissionResult: TimedSubmissionResult | null;
 	onJumpToRange: (range: FileLineRange) => void;
 	onDeleteComment: (commentId: string) => void;
 	onSubmitReview: () => void;
@@ -43,9 +39,14 @@ export function ReviewDrawer({
 					Review Comments ({comments.length})
 				</span>
 				{submissionResult && (
-					<Badge variant={submissionResult.score === 100 ? 'default' : 'secondary'}>
-						Score: {submissionResult.score}%
-					</Badge>
+					<div className="flex items-center gap-1.5">
+						{submissionResult.durationMs !== null && (
+							<Badge variant="outline">Time: {formatDuration(submissionResult.durationMs)}</Badge>
+						)}
+						<Badge variant={submissionResult.score === 100 ? 'default' : 'secondary'}>
+							Score: {submissionResult.score}%
+						</Badge>
+					</div>
 				)}
 			</div>
 
@@ -109,9 +110,7 @@ export function ReviewDrawer({
 												<Trash2 className="size-3.5" />
 											</button>
 										</div>
-										<p className="text-xs leading-relaxed text-foreground">
-											{comment.body}
-										</p>
+										<p className="text-xs leading-relaxed text-foreground">{comment.body}</p>
 									</div>
 								</li>
 							);
@@ -123,8 +122,7 @@ export function ReviewDrawer({
 					<Card size="sm" className="mt-2">
 						<CardHeader>
 							<CardTitle className="text-xs font-semibold">
-								Ground-Truth Findings ({submissionResult.foundCount}/
-								{submissionResult.totalBugs} found)
+								Ground-Truth Findings ({submissionResult.foundCount}/{submissionResult.totalBugs} found)
 							</CardTitle>
 						</CardHeader>
 						<CardContent className="flex flex-col gap-2.5 pb-3">
@@ -149,10 +147,7 @@ export function ReviewDrawer({
 											<span className="text-[11px] font-semibold">
 												{filePath}:{lineLabel}
 											</span>
-											<Badge
-												variant={found ? 'default' : 'destructive'}
-												className="text-[10px]"
-											>
+											<Badge variant={found ? 'default' : 'destructive'} className="text-[10px]">
 												{found ? 'Caught' : 'Missed'} · {bug.bugCategory}
 											</Badge>
 										</div>
@@ -173,11 +168,7 @@ export function ReviewDrawer({
 						Edit &amp; Re-Submit
 					</Button>
 				) : (
-					<Button
-						className="w-full"
-						disabled={comments.length === 0}
-						onClick={onSubmitReview}
-					>
+					<Button className="w-full" disabled={comments.length === 0} onClick={onSubmitReview}>
 						<Send className="size-3.5" />
 						Submit Review
 					</Button>
