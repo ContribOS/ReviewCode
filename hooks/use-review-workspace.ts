@@ -71,7 +71,7 @@ export function useReviewWorkspace(workspace: LevelWorkspaceData, expectedBugs: 
 	}, []);
 
 	const resetReview = useCallback(() => {
-		dispatch({ type: 'RESET_REVIEW' });
+		dispatch({ type: 'RESET_REVIEW', nowMs: Date.now() });
 	}, []);
 
 	return {

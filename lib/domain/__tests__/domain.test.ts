@@ -196,3 +196,22 @@ test('SUBMIT_REVIEW saves the time taken with the result', () => {
 	assert.equal(state.submissionResult?.score, 100);
 	assert.equal(state.submissionResult?.durationMs, 332000);
 });
+
+test('RESET_REVIEW clears the attempt and restarts the timer', () => {
+	const context = { levelId: 'l1', expectedBugs: [] };
+	const range = { fileId: 'f1', startLine: 1, endLine: 1 };
+
+	let state = createInitialWorkspaceState([], []);
+	state = reviewWorkspaceReducer(state, { type: 'START_REVIEW', nowMs: 1000 }, context);
+	state = reviewWorkspaceReducer(
+		state,
+		{ type: 'ADD_COMMENT', id: 'c1', range, body: 'Check this', createdAt: new Date(0) },
+		context,
+	);
+	state = reviewWorkspaceReducer(state, { type: 'SUBMIT_REVIEW', nowMs: 5000 }, context);
+	state = reviewWorkspaceReducer(state, { type: 'RESET_REVIEW', nowMs: 9000 }, context);
+
+	assert.equal(state.comments.length, 0);
+	assert.equal(state.submissionResult, null);
+	assert.equal(state.startedAtMs, 9000);
+});

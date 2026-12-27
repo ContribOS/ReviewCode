@@ -165,7 +165,7 @@ export function ReviewDrawer({
 			<div className="flex items-center gap-2 border-t border-border bg-card p-3">
 				{submissionResult ? (
 					<Button variant="outline" className="w-full" onClick={onResetReview}>
-						Edit &amp; Re-Submit
+						Reattempt
 					</Button>
 				) : (
 					<Button className="w-full" disabled={comments.length === 0} onClick={onSubmitReview}>
