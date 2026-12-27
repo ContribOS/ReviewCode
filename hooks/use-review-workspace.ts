@@ -65,9 +65,11 @@ export function useReviewWorkspace(workspace: LevelWorkspaceData, expectedBugs: 
 	const jumpToRange = useCallback((range: FileLineRange) => {
 		dispatch({ type: 'JUMP_TO_RANGE', range });
 	}, []);
+
 	const startReview = useCallback(() => {
 		dispatch({ type: 'START_REVIEW', nowMs: Date.now() });
 	}, []);
+
 	const submitReview = useCallback(() => {
 		dispatch({ type: 'SUBMIT_REVIEW', nowMs: Date.now() });
 	}, []);
