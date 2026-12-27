@@ -15,6 +15,7 @@ export interface ReviewWorkspaceState {
 	comments: ReviewComment[];
 	submissionResult: LevelSubmissionResult | null;
 	jumpTarget: CodeJumpTarget | null;
+	startedAtMs: number | null;
 }
 
 export type ReviewWorkspaceAction =
@@ -29,6 +30,7 @@ export type ReviewWorkspaceAction =
 	  }
 	| { type: 'DELETE_COMMENT'; commentId: string }
 	| { type: 'JUMP_TO_RANGE'; range: FileLineRange }
+	| { type: 'START_REVIEW'; nowMs: number }
 	| { type: 'SUBMIT_REVIEW' }
 	| { type: 'RESET_REVIEW' };
 
@@ -48,13 +50,12 @@ export function createInitialWorkspaceState(
 		comments: [...existingComments],
 		submissionResult: null,
 		jumpTarget: null,
+		startedAtMs: null,
 	};
 }
 
 function openFile(state: ReviewWorkspaceState, fileId: string): ReviewWorkspaceState {
-	const openFileIds = state.openFileIds.includes(fileId)
-		? state.openFileIds
-		: [...state.openFileIds, fileId];
+	const openFileIds = state.openFileIds.includes(fileId) ? state.openFileIds : [...state.openFileIds, fileId];
 
 	return {
 		...state,
@@ -94,10 +95,7 @@ export function reviewWorkspaceReducer(
 			return closeFileTab(state, action.fileId);
 
 		case 'ADD_COMMENT': {
-			const normalized = normalizeLineRange(
-				action.range.startLine,
-				action.range.endLine,
-			);
+			const normalized = normalizeLineRange(action.range.startLine, action.range.endLine);
 			const comment: ReviewComment = {
 				id: action.id,
 				levelId: context.levelId,
@@ -123,10 +121,7 @@ export function reviewWorkspaceReducer(
 
 		case 'JUMP_TO_RANGE': {
 			const withFileOpen = openFile(state, action.range.fileId);
-			const normalized = normalizeLineRange(
-				action.range.startLine,
-				action.range.endLine,
-			);
+			const normalized = normalizeLineRange(action.range.startLine, action.range.endLine);
 			return {
 				...withFileOpen,
 				jumpTarget: {
@@ -137,6 +132,12 @@ export function reviewWorkspaceReducer(
 				},
 			};
 		}
+
+		case 'START_REVIEW':
+			return {
+				...state,
+				startedAtMs: action.nowMs,
+			};
 
 		case 'SUBMIT_REVIEW':
 			return {

@@ -168,3 +168,20 @@ test('formatDuration shows minutes and seconds as mm:ss', () => {
 	assert.equal(formatDuration(332000), '05:32');
 	assert.equal(formatDuration(4500000), '75:00');
 });
+
+test('START_REVIEW saves the start time and switching files keeps it ', () => {
+	const files: CodeFile[] = [
+		{ id: 'f1', levelId: 'l1', filePath: 'main.py', language: 'python', code: '', orderIndex: 1 },
+		{ id: 'f2', levelId: 'l1', filePath: 'db.py', language: 'python', code: '', orderIndex: 2 },
+	];
+	const context = { levelId: 'l1', expectedBugs: [] };
+
+	let state = createInitialWorkspaceState(files, []);
+	assert.equal(state.startedAtMs, null);
+
+	state = reviewWorkspaceReducer(state, { type: 'START_REVIEW', nowMs: 1000 }, context);
+	assert.equal(state.startedAtMs, 1000);
+
+	state = reviewWorkspaceReducer(state, { type: 'SELECT_FILE', fileId: 'f2' }, context);
+	assert.equal(state.startedAtMs, 1000);
+});
