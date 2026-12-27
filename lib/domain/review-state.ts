@@ -95,6 +95,7 @@ export function reviewWorkspaceReducer(
 			return closeFileTab(state, action.fileId);
 
 		case 'ADD_COMMENT': {
+			if (state.submissionResult) return state;
 			const normalized = normalizeLineRange(action.range.startLine, action.range.endLine);
 			const comment: ReviewComment = {
 				id: action.id,
@@ -113,6 +114,7 @@ export function reviewWorkspaceReducer(
 		}
 
 		case 'DELETE_COMMENT':
+			if (state.submissionResult) return state;
 			return {
 				...state,
 				comments: state.comments.filter((comment) => comment.id !== action.commentId),

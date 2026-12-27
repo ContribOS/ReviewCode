@@ -215,3 +215,19 @@ test('RESET_REVIEW clears the attempt and restarts the timer', () => {
 	assert.equal(state.submissionResult, null);
 	assert.equal(state.startedAtMs, 9000);
 });
+
+test('comments cannot be added or deleted after submitting', () => {
+	const context = { levelId: 'l1', expectedBugs: [] };
+	const range = { fileId: 'f1', startLine: 1, endLine: 1 };
+	const comment = { range, body: 'Check this', createdAt: new Date(0) };
+
+	let state = createInitialWorkspaceState([], []);
+	state = reviewWorkspaceReducer(state, { type: 'ADD_COMMENT', id: 'c1', ...comment }, context);
+	state = reviewWorkspaceReducer(state, { type: 'SUBMIT_REVIEW', nowMs: 5000 }, context);
+
+	state = reviewWorkspaceReducer(state, { type: 'ADD_COMMENT', id: 'c2', ...comment }, context);
+	assert.equal(state.comments.length, 1);
+
+	state = reviewWorkspaceReducer(state, { type: 'DELETE_COMMENT', commentId: 'c1' }, context);
+	assert.equal(state.comments.length, 1);
+});
