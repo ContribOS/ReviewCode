@@ -24,6 +24,9 @@ Currently in the **Prototype v0.1** validation phase (MIT licensed).
 
 For exact versions and layer boundaries, see [docs/core-specs.md](docs/core-specs.md#3-core-architecture-and-principles).
 
+## Additional Resources:
+*[Monaco-editor](https://github.com/microsoft/monaco-editor#concepts)
+
 ## Local setup
 
 Requires **Node.js 22.18+** (or 24 LTS) and **npm**.
