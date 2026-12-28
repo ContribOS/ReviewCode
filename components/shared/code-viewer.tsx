@@ -1,7 +1,7 @@
 'use client';
 
 import type * as React from 'react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Editor, { type OnMount } from '@monaco-editor/react';
 import { normalizeLineRange } from '@/lib/domain/range';
 import type { CodeHighlightDecoration, CodeJumpTarget, CodeSelection, CodeViewerFile } from '@/types';
@@ -27,6 +27,8 @@ export function CodeViewer({
 	footer,
 	emptyMessage = 'Select a file from the explorer to begin reviewing.',
 }: CodeViewerProps) {
+	const [editorKey, setEditorKey] = useState(0);
+	const [mountCount, setMountCount] = useState(0);
 	const editorRef = useRef<MonacoEditorInstance | null>(null);
 	const monacoRef = useRef<MonacoApi | null>(null);
 	const decorationsRef = useRef<DecorationsCollection | null>(null);
@@ -40,6 +42,9 @@ export function CodeViewer({
 	useEffect(() => {
 		return () => {
 			selectionDisposableRef.current?.dispose();
+			editorRef.current = null;
+			decorationsRef.current = null;
+			setEditorKey((key) => key + 1);
 		};
 	}, []);
 
@@ -63,7 +68,7 @@ export function CodeViewer({
 		}));
 
 		decorationsRef.current.set(nextDecorations);
-	}, [file, highlights]);
+	}, [file, highlights, mountCount]);
 
 	useEffect(() => {
 		const editor = editorRef.current;
@@ -79,6 +84,7 @@ export function CodeViewer({
 		editorRef.current = editor;
 		monacoRef.current = monaco;
 		decorationsRef.current = editor.createDecorationsCollection([]);
+		setMountCount((count) => count + 1);
 
 		selectionDisposableRef.current?.dispose();
 		selectionDisposableRef.current = editor.onDidChangeCursorSelection((event) => {
@@ -109,6 +115,7 @@ export function CodeViewer({
 		<div className="review-readonly-editor relative flex min-h-0 flex-1 flex-col bg-background">
 			<div className="relative z-0 min-h-0 flex-1 overflow-hidden bg-[#1e1e1e]">
 				<Editor
+					key={editorKey}
 					height="100%"
 					theme="vs-dark"
 					path={file.filePath}
