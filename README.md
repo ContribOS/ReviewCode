@@ -1,13 +1,32 @@
 # review-table
 
-## Setup
+An open-source code review practice platform where developers review self-contained pull request scenarios inside a read-only, IDE-style workspace and get immediate deterministic feedback — no repository setup required.
 
-### Prerequisites
+Currently in the **Prototype v0.1** validation phase (MIT licensed).
 
-- Node.js 22.18+ (or 24 LTS)
-- npm
+## Documentation
 
-### Install
+| Document                                       | What it covers                                                                                                 |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [docs/constraints.md](docs/constraints.md)     | Source of truth for prototype scope, timeline, AI/security guardrails, architecture boundaries, and hygiene.   |
+| [docs/core-specs.md](docs/core-specs.md)       | Problem statement, prototype vs. long-term vision, layer boundaries, data model, and deterministic evaluation. |
+| [docs/feature-specs.md](docs/feature-specs.md) | Feature-by-feature requirements, current implementation status, and acceptance criteria (F1–F12).              |
+| [docs/priorities.md](docs/priorities.md)       | P0/P1/P2 prototype priorities, out-of-scope items, and scheduling decision rules.                              |
+| [docs/roadmap.md](docs/roadmap.md)             | Three-week build, polish, and pilot-launch plan with exit gates and post-prototype decision criteria.          |
+
+## Tech stack
+
+- **Framework & language:** Next.js (App Router), React, and TypeScript (strict mode)
+- **UI:** Tailwind CSS v4, shadcn/ui (`@base-ui/react`), Lucide icons, and JetBrains Mono Nerd Font
+- **Code viewer:** Monaco Editor (`@monaco-editor/react`) in read-only mode
+- **Database:** Neon PostgreSQL and Drizzle ORM (schema defined; UI currently reads from mock data)
+- **Testing & tooling:** Node.js built-in test runner (`node --test`), ESLint, Prettier, Husky, and `lint-staged`
+
+For exact versions and layer boundaries, see [docs/core-specs.md](docs/core-specs.md#3-core-architecture-and-principles).
+
+## Local setup
+
+Requires **Node.js 22.18+** (or 24 LTS) and **npm**.
 
 ```bash
 git clone https://github.com/ContribOS/ReviewCode.git
@@ -15,30 +34,31 @@ cd ReviewCode
 npm install
 ```
 
-Running `npm install` also sets up the Husky pre-commit hook, which formats staged files with Prettier through `lint-staged`.
-
-### Environment
-
 Create a `.env` file in the project root:
 
 ```env
 DATABASE_URL=your_postgresql_connection_string
 ```
 
-### Run
+Start the dev server and open `http://localhost:3000`:
 
 ```bash
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+See [CONTRIBUTING.md](CONTRIBUTING.md#available-scripts) for available npm scripts (build, lint, and tests) and Husky pre-commit hook details.
 
-### Scripts
+## Contributing
 
-| Command         | Description                  |
-| --------------- | ---------------------------- |
-| `npm run dev`   | Start the development server |
-| `npm run build` | Build for production         |
-| `npm start`     | Start the production server  |
-| `npm run lint`  | Run ESLint                   |
-| `npm test`      | Run unit tests               |
+Contributions are welcome! Read [CONTRIBUTING.md](CONTRIBUTING.md) to get started with local setup, code conventions, project structure, authoring review levels, and the pull request workflow (PRs target `dev`).
+
+## Contributors
+
+Thanks to everyone who has contributed so far:
+
+- **Kirti Anand** (`aniTech-addict`)
+- **Sushri Sangita Swain** (`@Sangitaswain`)
+
+## License
+
+[MIT](LICENSE)
