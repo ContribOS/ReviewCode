@@ -6,8 +6,7 @@ export const MOCK_TRACK: Track = {
 	id: 'track-python',
 	slug: 'python',
 	name: 'Python',
-	description:
-		'Spot concurrency bugs, resource leaks, and subtle Python pitfalls in production-style modules.',
+	description: 'Spot concurrency bugs, resource leaks, and subtle Python pitfalls in production-style modules.',
 	createdAt: NOW,
 };
 
@@ -224,6 +223,11 @@ export const MOCK_LEVELS: readonly MockLevelBundle[] = [
 			difficulty: 2,
 			context:
 				'Review this user onboarding module before merge. Focus on database safety and state isolation across requests.',
+			requirements: [
+				'Validate incoming email addresses before performing database operations.',
+				'Normalize and deduplicate user tags cleanly for each request.',
+				'Look up existing profiles and insert a new user record only when none exists.',
+			],
 			createdAt: NOW,
 		},
 		files: LEVEL_1_FILES,
@@ -238,6 +242,11 @@ export const MOCK_LEVELS: readonly MockLevelBundle[] = [
 			difficulty: 3,
 			context:
 				'A lightweight in-memory rate limiter for public API routes. Check timing assumptions and edge cases.',
+			requirements: [
+				'Limit each client to at most max_requests within the configured rolling window.',
+				'Expire timestamps that fall outside the active window accurately.',
+				'Keep request tracking isolated per client_id.',
+			],
 			createdAt: NOW,
 		},
 		files: LEVEL_2_FILES,
@@ -252,6 +261,11 @@ export const MOCK_LEVELS: readonly MockLevelBundle[] = [
 			difficulty: 5,
 			context:
 				'Multi-threaded background job runner. Inspect thread safety, counter updates, and error handling.',
+			requirements: [
+				'Enqueue jobs and execute them across a pool of worker threads.',
+				'Increment the processed count for each job that completes successfully.',
+				'Always signal task completion on the queue, even if a job raises an error.',
+			],
 			createdAt: NOW,
 		},
 		files: LEVEL_3_FILES,
