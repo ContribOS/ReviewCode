@@ -10,6 +10,7 @@ import { DifficultyMeter } from '@/components/shared/difficulty-meter';
 import { FileTree } from '@/components/shared/file-tree';
 import { TabBar } from '@/components/shared/tab-bar';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { useReviewWorkspace } from '@/hooks/use-review-workspace';
 import type {
 	CodeHighlightDecoration,
@@ -42,6 +43,8 @@ export function ReviewWorkspace({ workspace, expectedBugs }: ReviewWorkspaceProp
 		addComment,
 		deleteComment,
 		jumpToRange,
+		hasStarted,
+		startReview,
 		submitReview,
 		resetReview,
 	} = useReviewWorkspace(workspace, expectedBugs);
@@ -78,8 +81,18 @@ export function ReviewWorkspace({ workspace, expectedBugs }: ReviewWorkspaceProp
 		[activeFileComments],
 	);
 
-	const visibleSelection =
-		selection && activeFile && selection.fileId === activeFile.id ? selection : null;
+	const visibleSelection = selection && activeFile && selection.fileId === activeFile.id ? selection : null;
+
+	// Temporary start screen until the PR context page (#2) is ready.
+	if (!hasStarted) {
+		return (
+			<main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background p-6 text-center text-foreground">
+				<h1 className="text-lg font-semibold">{level.title}</h1>
+				<p className="max-w-xl text-sm text-muted-foreground">{level.context}</p>
+				<Button onClick={startReview}>Start Review</Button>
+			</main>
+		);
+	}
 
 	return (
 		<div className="flex h-screen flex-col overflow-hidden bg-background text-foreground">
@@ -110,25 +123,16 @@ export function ReviewWorkspace({ workspace, expectedBugs }: ReviewWorkspaceProp
 
 			<div className="flex min-h-0 flex-1 flex-col lg:flex-row">
 				<div className="flex min-h-0 flex-1 overflow-hidden">
-					<FileTree
-						nodes={fileTree}
-						activeId={activeFileId}
-						onSelect={selectFile}
-					/>
+					<FileTree nodes={fileTree} activeId={activeFileId} onSelect={selectFile} />
 					<div className="flex min-w-0 flex-1 flex-col">
-						<TabBar
-							tabs={tabs}
-							activeTabId={activeFileId}
-							onSelectTab={selectFile}
-							onCloseTab={closeTab}
-						/>
+						<TabBar tabs={tabs} activeTabId={activeFileId} onSelectTab={selectFile} onCloseTab={closeTab} />
 						<CodeViewer
 							file={activeFile}
 							highlights={highlights}
 							jumpTarget={jumpTarget}
 							onSelectionChange={handleSelectionChange}
 							footer={
-								activeFile && visibleSelection ? (
+								activeFile && visibleSelection && !submissionResult ? (
 									<CommentComposer
 										key={activeFile.id}
 										filePath={activeFile.filePath}
