@@ -6,6 +6,12 @@ import { buildFileTree } from '../file-tree.ts';
 import { filterLevelsByQuery, toDifficultyScore } from '../levels.ts';
 import { formatLineRange, normalizeLineRange, rangesOverlap } from '../range.ts';
 import { createInitialWorkspaceState, reviewWorkspaceReducer } from '../review-state.ts';
+import {
+	buildSubmissionRecord,
+	isValidSubmissionRecord,
+	sortSubmissionsNewestFirst,
+	splitBugResults,
+} from '../submissions.ts';
 import type { CodeFile, ExpectedBug, LevelSummary, ReviewComment } from '../../../types/index.ts';
 
 test('range helpers normalize, detect overlap, and format labels', () => {
@@ -216,6 +222,27 @@ test('RESET_REVIEW clears the attempt and restarts the timer', () => {
 	assert.equal(state.startedAtMs, 9000);
 });
 
+test('CLEAR_REVIEW clears comments, result, jump target, and stops the timer', () => {
+	const context = { levelId: 'l1', expectedBugs: [] };
+	const range = { fileId: 'f1', startLine: 1, endLine: 1 };
+
+	let state = createInitialWorkspaceState([], []);
+	state = reviewWorkspaceReducer(state, { type: 'START_REVIEW', nowMs: 1000 }, context);
+	state = reviewWorkspaceReducer(
+		state,
+		{ type: 'ADD_COMMENT', id: 'c1', range, body: 'Check this', createdAt: new Date(0) },
+		context,
+	);
+	state = reviewWorkspaceReducer(state, { type: 'JUMP_TO_RANGE', range }, context);
+	state = reviewWorkspaceReducer(state, { type: 'SUBMIT_REVIEW', nowMs: 5000 }, context);
+	state = reviewWorkspaceReducer(state, { type: 'CLEAR_REVIEW' }, context);
+
+	assert.equal(state.comments.length, 0);
+	assert.equal(state.submissionResult, null);
+	assert.equal(state.jumpTarget, null);
+	assert.equal(state.startedAtMs, null);
+});
+
 test('comments cannot be added or deleted after submitting', () => {
 	const context = { levelId: 'l1', expectedBugs: [] };
 	const range = { fileId: 'f1', startLine: 1, endLine: 1 };
@@ -230,4 +257,81 @@ test('comments cannot be added or deleted after submitting', () => {
 
 	state = reviewWorkspaceReducer(state, { type: 'DELETE_COMMENT', commentId: 'c1' }, context);
 	assert.equal(state.comments.length, 1);
+});
+
+test('submission helpers split results, sort newest first, and validate records with durationMs', () => {
+	const bugs: ExpectedBug[] = [
+		{
+			id: 'b1',
+			fileId: 'f1',
+			startLine: 10,
+			endLine: 12,
+			bugCategory: 'sqli',
+			explanation: 'Use params',
+		},
+		{
+			id: 'b2',
+			fileId: 'f2',
+			startLine: 5,
+			endLine: 6,
+			bugCategory: 'race',
+			explanation: 'Add lock',
+		},
+	];
+	const comments: ReviewComment[] = [
+		{
+			id: 'c1',
+			levelId: 'l1',
+			fileId: 'f1',
+			startLine: 10,
+			endLine: 10,
+			body: 'Parameterize query',
+			createdAt: new Date('2026-01-15T12:00:00Z'),
+		},
+	];
+	const files: Pick<CodeFile, 'id' | 'filePath'>[] = [
+		{ id: 'f1', filePath: 'db.py' },
+		{ id: 'f2', filePath: 'worker.py' },
+	];
+
+	const result = evaluateReview(comments, bugs);
+	const { caught, missed } = splitBugResults(result);
+	assert.equal(caught.length, 1);
+	assert.equal(missed.length, 1);
+	assert.equal(caught[0]?.bug.id, 'b1');
+	assert.equal(missed[0]?.bug.id, 'b2');
+
+	const older = buildSubmissionRecord({
+		id: 'sub-1',
+		levelId: 'l1',
+		submittedAt: new Date('2026-01-15T12:00:00Z'),
+		durationMs: 120000,
+		result,
+		comments,
+		files,
+	});
+	const newer = buildSubmissionRecord({
+		id: 'sub-2',
+		levelId: 'l1',
+		submittedAt: new Date('2026-01-15T12:10:00Z'),
+		durationMs: null,
+		result,
+		comments,
+		files,
+	});
+
+	assert.equal(older.comments[0]?.filePath, 'db.py');
+	assert.equal(older.durationMs, 120000);
+	assert.equal(newer.durationMs, null);
+	assert.deepEqual(
+		sortSubmissionsNewestFirst([older, newer]).map((item) => item.id),
+		['sub-2', 'sub-1'],
+	);
+
+	assert.equal(isValidSubmissionRecord(older), true);
+	assert.equal(isValidSubmissionRecord(newer), true);
+	assert.equal(isValidSubmissionRecord(null), false);
+	assert.equal(isValidSubmissionRecord({ id: 'x', levelId: 'l1' }), false);
+	assert.equal(isValidSubmissionRecord({ ...older, durationMs: -5 }), false);
+	assert.equal(isValidSubmissionRecord({ ...older, submittedAt: 'not-a-date' }), false);
 });
