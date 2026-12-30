@@ -78,6 +78,10 @@ export function useReviewWorkspace(workspace: LevelWorkspaceData, expectedBugs: 
 		dispatch({ type: 'RESET_REVIEW', nowMs: Date.now() });
 	}, []);
 
+	const clearReview = useCallback(() => {
+		dispatch({ type: 'CLEAR_REVIEW' });
+	}, []);
+
 	return {
 		fileTree,
 		openFiles,
@@ -93,8 +97,10 @@ export function useReviewWorkspace(workspace: LevelWorkspaceData, expectedBugs: 
 		deleteComment,
 		jumpToRange,
 		hasStarted: state.startedAtMs !== null,
+		startedAtMs: state.startedAtMs,
 		startReview,
 		submitReview,
 		resetReview,
+		clearReview,
 	};
 }

@@ -16,6 +16,8 @@ export type {
 	BugMatchResult,
 	CommentEvaluationResult,
 	LevelSubmissionResult,
+	SubmissionCommentSnapshot,
+	SubmissionRecord,
 	TimedSubmissionResult,
 } from './evaluation';
 

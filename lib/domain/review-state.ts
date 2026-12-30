@@ -32,7 +32,8 @@ export type ReviewWorkspaceAction =
 	| { type: 'JUMP_TO_RANGE'; range: FileLineRange }
 	| { type: 'START_REVIEW'; nowMs: number }
 	| { type: 'SUBMIT_REVIEW'; nowMs: number }
-	| { type: 'RESET_REVIEW'; nowMs: number };
+	| { type: 'RESET_REVIEW'; nowMs: number }
+	| { type: 'CLEAR_REVIEW' };
 
 export interface ReviewWorkspaceContext {
 	levelId: string;
@@ -156,6 +157,15 @@ export function reviewWorkspaceReducer(
 				comments: [],
 				submissionResult: null,
 				startedAtMs: action.nowMs,
+			};
+
+		case 'CLEAR_REVIEW':
+			return {
+				...state,
+				comments: [],
+				submissionResult: null,
+				jumpTarget: null,
+				startedAtMs: null,
 			};
 	}
 }

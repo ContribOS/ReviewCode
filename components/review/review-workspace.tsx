@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowLeft, FileText } from 'lucide-react';
 import { CommentComposer } from '@/components/review/comment-composer';
 import { PrContextModal, PrContextScreen } from '@/components/review/pr-context-panel';
@@ -13,6 +14,9 @@ import { TabBar } from '@/components/shared/tab-bar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useReviewWorkspace } from '@/hooks/use-review-workspace';
+import { saveSubmission } from '@/lib/data/submission-storage';
+import { evaluateReview } from '@/lib/domain/evaluator';
+import { buildSubmissionRecord } from '@/lib/domain/submissions';
 import type {
 	CodeHighlightDecoration,
 	CodeSelection,
@@ -29,6 +33,7 @@ interface ReviewWorkspaceProps {
 
 export function ReviewWorkspace({ workspace, expectedBugs }: ReviewWorkspaceProps) {
 	const { track, level, files } = workspace;
+	const router = useRouter();
 
 	const {
 		fileTree,
@@ -45,9 +50,10 @@ export function ReviewWorkspace({ workspace, expectedBugs }: ReviewWorkspaceProp
 		deleteComment,
 		jumpToRange,
 		hasStarted,
+		startedAtMs,
 		startReview,
-		submitReview,
 		resetReview,
+		clearReview,
 	} = useReviewWorkspace(workspace, expectedBugs);
 
 	const [selection, setSelection] = useState<FileLineRange | null>(null);
@@ -57,6 +63,24 @@ export function ReviewWorkspace({ workspace, expectedBugs }: ReviewWorkspaceProp
 	const handleCloseContext = useCallback(() => {
 		setIsContextOpen(false);
 	}, []);
+
+	const handleSubmitReview = useCallback(() => {
+		const result = evaluateReview(comments, expectedBugs);
+		const durationMs = startedAtMs === null ? null : Math.max(0, Date.now() - startedAtMs);
+		const record = buildSubmissionRecord({
+			id: `submission-${crypto.randomUUID()}`,
+			levelId: level.id,
+			submittedAt: new Date(),
+			durationMs,
+			result,
+			comments,
+			files,
+		});
+		saveSubmission(record);
+		clearReview();
+		setSelection(null);
+		router.push(`/levels/${level.id}/results`);
+	}, [clearReview, comments, expectedBugs, files, level.id, router, startedAtMs]);
 
 	const handleSelectionChange = useCallback(
 		(nextSelection: CodeSelection | null) => {
@@ -162,7 +186,7 @@ export function ReviewWorkspace({ workspace, expectedBugs }: ReviewWorkspaceProp
 					submissionResult={submissionResult}
 					onJumpToRange={jumpToRange}
 					onDeleteComment={deleteComment}
-					onSubmitReview={submitReview}
+					onSubmitReview={handleSubmitReview}
 					onResetReview={resetReview}
 				/>
 			</div>
