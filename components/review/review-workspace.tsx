@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, FileText } from 'lucide-react';
 import { CommentComposer } from '@/components/review/comment-composer';
+import { PrContextModal, PrContextScreen } from '@/components/review/pr-context-panel';
 import { ReviewDrawer } from '@/components/review/review-drawer';
 import { CodeViewer } from '@/components/shared/code-viewer';
 import { DifficultyMeter } from '@/components/shared/difficulty-meter';
@@ -56,6 +57,12 @@ export function ReviewWorkspace({ workspace, expectedBugs }: ReviewWorkspaceProp
 	} = useReviewWorkspace(workspace, expectedBugs);
 
 	const [selection, setSelection] = useState<FileLineRange | null>(null);
+	const [isContextOpen, setIsContextOpen] = useState(false);
+	const contextButtonRef = useRef<HTMLButtonElement | null>(null);
+
+	const handleCloseContext = useCallback(() => {
+		setIsContextOpen(false);
+	}, []);
 
 	const handleSubmitReview = useCallback(() => {
 		const result = evaluateReview(comments, expectedBugs);
@@ -107,15 +114,8 @@ export function ReviewWorkspace({ workspace, expectedBugs }: ReviewWorkspaceProp
 
 	const visibleSelection = selection && activeFile && selection.fileId === activeFile.id ? selection : null;
 
-	// Temporary start screen until the PR context page (#2) is ready.
 	if (!hasStarted) {
-		return (
-			<main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background p-6 text-center text-foreground">
-				<h1 className="text-lg font-semibold">{level.title}</h1>
-				<p className="max-w-xl text-sm text-muted-foreground">{level.context}</p>
-				<Button onClick={startReview}>Start Review</Button>
-			</main>
-		);
+		return <PrContextScreen track={track} level={level} files={files} onStartReview={startReview} />;
 	}
 
 	return (
@@ -136,6 +136,16 @@ export function ReviewWorkspace({ workspace, expectedBugs }: ReviewWorkspaceProp
 				</div>
 
 				<div className="flex items-center gap-3">
+					<Button
+						ref={contextButtonRef}
+						type="button"
+						variant="outline"
+						size="sm"
+						onClick={() => setIsContextOpen(true)}
+					>
+						<FileText className="size-3.5" />
+						PR Context
+					</Button>
 					<span className="text-xs text-muted-foreground">Difficulty</span>
 					<DifficultyMeter value={level.difficulty} />
 				</div>
@@ -180,6 +190,15 @@ export function ReviewWorkspace({ workspace, expectedBugs }: ReviewWorkspaceProp
 					onResetReview={resetReview}
 				/>
 			</div>
+
+			<PrContextModal
+				open={isContextOpen}
+				track={track}
+				level={level}
+				files={files}
+				onClose={handleCloseContext}
+				returnFocusRef={contextButtonRef}
+			/>
 		</div>
 	);
 }

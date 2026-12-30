@@ -15,6 +15,7 @@ export interface Level {
 	title: string;
 	difficulty: DifficultyScore;
 	context: string;
+	requirements?: readonly string[];
 	createdAt: Date;
 }
 
