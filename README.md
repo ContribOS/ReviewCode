@@ -6,13 +6,14 @@ Currently in the **Prototype v0.1** validation phase (MIT licensed).
 
 ## Documentation
 
-| Document                                       | What it covers                                                                                                 |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| [docs/constraints.md](docs/constraints.md)     | Source of truth for prototype scope, timeline, AI/security guardrails, architecture boundaries, and hygiene.   |
-| [docs/core-specs.md](docs/core-specs.md)       | Problem statement, prototype vs. long-term vision, layer boundaries, data model, and deterministic evaluation. |
-| [docs/feature-specs.md](docs/feature-specs.md) | Feature-by-feature requirements, current implementation status, and acceptance criteria (F1–F12).              |
-| [docs/priorities.md](docs/priorities.md)       | P0/P1/P2 prototype priorities, out-of-scope items, and scheduling decision rules.                              |
-| [docs/roadmap.md](docs/roadmap.md)             | Three-week build, polish, and pilot-launch plan with exit gates and post-prototype decision criteria.          |
+| Document                                             | What it covers                                                                                                 |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [docs/constraints.md](docs/constraints.md)           | Source of truth for prototype scope, timeline, AI/security guardrails, architecture boundaries, and hygiene.   |
+| [docs/core-specs.md](docs/core-specs.md)             | Problem statement, prototype vs. long-term vision, layer boundaries, data model, and deterministic evaluation. |
+| [docs/feature-specs.md](docs/feature-specs.md)       | Feature-by-feature requirements, current implementation status, and acceptance criteria (F1–F12).              |
+| [docs/priorities.md](docs/priorities.md)             | P0/P1/P2 prototype priorities, out-of-scope items, and scheduling decision rules.                              |
+| [docs/roadmap.md](docs/roadmap.md)                   | Three-week build, polish, and pilot-launch plan with exit gates and post-prototype decision criteria.          |
+| [docs/learnings/README.md](docs/learnings/README.md) | Non-obvious environment, runtime, and tooling issues encountered during development (one file per entry).      |
 
 ## Tech stack
 
@@ -25,6 +26,7 @@ Currently in the **Prototype v0.1** validation phase (MIT licensed).
 For exact versions and layer boundaries, see [docs/core-specs.md](docs/core-specs.md#3-core-architecture-and-principles).
 
 ## Additional Resources:
+
 *[Monaco-editor](https://github.com/microsoft/monaco-editor#concepts)
 
 ## Local setup
