@@ -27,7 +27,7 @@ For exact versions and layer boundaries, see [docs/core-specs.md](docs/core-spec
 
 ## Additional Resources:
 
-*[Monaco-editor](https://github.com/microsoft/monaco-editor#concepts)
+- [Monaco-editor](https://github.com/microsoft/monaco-editor#concepts)
 
 ## Local setup
 
