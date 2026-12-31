@@ -16,12 +16,9 @@ export type {
 	BugMatchResult,
 	CommentEvaluationResult,
 	LevelSubmissionResult,
+	SubmissionCommentSnapshot,
+	SubmissionRecord,
+	TimedSubmissionResult,
 } from './evaluation';
 
-export type {
-	CodeHighlightDecoration,
-	CodeJumpTarget,
-	CodeSelection,
-	CodeViewerFile,
-	EditorTabItem,
-} from './editor';
+export type { CodeHighlightDecoration, CodeJumpTarget, CodeSelection, CodeViewerFile, EditorTabItem } from './editor';

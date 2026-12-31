@@ -25,6 +25,7 @@ This file is the source of truth for scope, product, security, and engineering r
 - **Per-submission cache.** Reopening an analyzed submission must read cached feedback without spending more daily quota.
 - **Authoritative deterministic score.** `lib/domain/evaluator.ts` computes the score. AI feedback never overrides or changes it.
 - **Bounded AI interactions.** Do not build freeform multi-turn chat in the prototype. Limit AI features to structured feedback and anchored follow-up actions.
+- **No pre-submit code review.** Pre-submission AI assistance may describe only neutral code structure, intent, and execution flow. It must never flag bugs, risks, missing checks, edge cases, or fixes, and must never receive `expectedBugs`.
 - **No pre-submit leaks.** Once server-side evaluation is wired, never send `expectedBugs` or spoiler text in curated PR checklists to the client before submission.
 
 ## 4. Architecture and data constraints

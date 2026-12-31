@@ -1,15 +1,10 @@
 'use client';
 
 import type * as React from 'react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Editor, { type OnMount } from '@monaco-editor/react';
 import { normalizeLineRange } from '@/lib/domain/range';
-import type {
-	CodeHighlightDecoration,
-	CodeJumpTarget,
-	CodeSelection,
-	CodeViewerFile,
-} from '@/types';
+import type { CodeHighlightDecoration, CodeJumpTarget, CodeSelection, CodeViewerFile } from '@/types';
 
 type MonacoEditorInstance = Parameters<OnMount>[0];
 type MonacoApi = Parameters<OnMount>[1];
@@ -32,6 +27,8 @@ export function CodeViewer({
 	footer,
 	emptyMessage = 'Select a file from the explorer to begin reviewing.',
 }: CodeViewerProps) {
+	const [editorKey, setEditorKey] = useState(0);
+	const [mountCount, setMountCount] = useState(0);
 	const editorRef = useRef<MonacoEditorInstance | null>(null);
 	const monacoRef = useRef<MonacoApi | null>(null);
 	const decorationsRef = useRef<DecorationsCollection | null>(null);
@@ -45,6 +42,9 @@ export function CodeViewer({
 	useEffect(() => {
 		return () => {
 			selectionDisposableRef.current?.dispose();
+			editorRef.current = null;
+			decorationsRef.current = null;
+			setEditorKey((key) => key + 1);
 		};
 	}, []);
 
@@ -63,14 +63,12 @@ export function CodeViewer({
 				isWholeLine: true,
 				className: 'review-comment-line',
 				linesDecorationsClassName: 'review-comment-gutter',
-				...(highlight.hoverText
-					? { hoverMessage: { value: highlight.hoverText } }
-					: {}),
+				...(highlight.hoverText ? { hoverMessage: { value: highlight.hoverText } } : {}),
 			},
 		}));
 
 		decorationsRef.current.set(nextDecorations);
-	}, [file, highlights]);
+	}, [file, highlights, mountCount]);
 
 	useEffect(() => {
 		const editor = editorRef.current;
@@ -79,21 +77,19 @@ export function CodeViewer({
 		if (jumpTarget.fileId !== file.id) return;
 
 		editor.revealLineInCenter(jumpTarget.startLine);
-		editor.setSelection(
-			new monaco.Range(jumpTarget.startLine, 1, jumpTarget.endLine, 1),
-		);
+		editor.setSelection(new monaco.Range(jumpTarget.startLine, 1, jumpTarget.endLine, 1));
 	}, [jumpTarget, file]);
 
 	const handleMount: OnMount = (editor, monaco) => {
 		editorRef.current = editor;
 		monacoRef.current = monaco;
 		decorationsRef.current = editor.createDecorationsCollection([]);
+		setMountCount((count) => count + 1);
 
 		selectionDisposableRef.current?.dispose();
 		selectionDisposableRef.current = editor.onDidChangeCursorSelection((event) => {
 			const { startLineNumber, endLineNumber, startColumn, endColumn } = event.selection;
-			const isSingleEmptyClick =
-				startLineNumber === endLineNumber && startColumn === endColumn;
+			const isSingleEmptyClick = startLineNumber === endLineNumber && startColumn === endColumn;
 
 			if (isSingleEmptyClick) {
 				onSelectionChangeRef.current?.({
@@ -103,9 +99,7 @@ export function CodeViewer({
 				return;
 			}
 
-			onSelectionChangeRef.current?.(
-				normalizeLineRange(startLineNumber, endLineNumber),
-			);
+			onSelectionChangeRef.current?.(normalizeLineRange(startLineNumber, endLineNumber));
 		});
 	};
 
@@ -118,9 +112,10 @@ export function CodeViewer({
 	}
 
 	return (
-		<div className="review-readonly-editor relative flex min-h-0 flex-1 flex-col bg-[#1e1e1e]">
-			<div className="min-h-0 flex-1">
+		<div className="review-readonly-editor relative flex min-h-0 flex-1 flex-col bg-background">
+			<div className="relative z-0 min-h-0 flex-1 overflow-hidden bg-[#1e1e1e]">
 				<Editor
+					key={editorKey}
 					height="100%"
 					theme="vs-dark"
 					path={file.filePath}
@@ -141,7 +136,7 @@ export function CodeViewer({
 					}}
 				/>
 			</div>
-			{footer}
+			{footer ? <div className="relative z-10 shrink-0">{footer}</div> : null}
 		</div>
 	);
 }
